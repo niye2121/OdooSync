@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Demo Partner for Portal Testing -->
+        <record id="demo_portal_partner" model="res.partner">
+            <field name="name">Demo Portal Partner</field>
+            <field name="email">demo@example.com</field>
+            <field name="is_company">False</field>
+            <field name="customer_rank">1</field>
+        </record>
+        
+        <!-- Demo Portal User -->
+        <record id="demo_portal_user" model="res.users">
+            <field name="name">Demo Portal User</field>
+            <field name="login">demo_portal_user</field>
+            <field name="email">demo@example.com</field>
+            <field name="partner_id" ref="demo_portal_partner"/>
+            <field name="groups_id" eval="[(4, ref('base.group_portal'))]"/>
+        </record>
+        
+        <!-- Demo Project Manager -->
+        <record id="demo_project_manager" model="res.users">
+            <field name="name">Demo Project Manager</field>
+            <field name="login">demo_pm</field>
+            <field name="email">pm@example.com</field>
+            <field name="groups_id" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+        
+        <!-- Demo Project 1 -->
+        <record id="demo_project_1" model="project.project">
+            <field name="name">Website Redesign Project</field>
+            <field name="description">Complete redesign of the company website with modern UI/UX design principles and responsive layout.</field>
+            <field name="partner_id" ref="demo_portal_partner"/>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_start">2024-01-01</field>
+            <field name="date">2024-06-30</field>
+            <field name="allow_timesheets">True</field>
+        </record>
+        
+        <!-- Demo Project 2 -->
+        <record id="demo_project_2" model="project.project">
+            <field name="name">Mobile App Development</field>
+            <field name="description">Development of a cross-platform mobile application for iOS and Android with native performance.</field>
+            <field name="partner_id" ref="demo_portal_partner"/>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_start">2024-02-01</field>
+            <field name="date">2024-08-31</field>
+            <field name="allow_timesheets">True</field>
+        </record>
+        
+        <!-- Demo Project 3 -->
+        <record id="demo_project_3" model="project.project">
+            <field name="name">Database Migration</field>
+            <field name="description">Migration of legacy database systems to modern cloud infrastructure with zero downtime.</field>
+            <field name="partner_id" ref="demo_portal_partner"/>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_start">2024-03-01</field>
+            <field name="date">2024-05-31</field>
+            <field name="allow_timesheets">True</field>
+        </record>
+        
+        <!-- Demo Tasks for Project 1 -->
+        <record id="demo_task_1" model="project.task">
+            <field name="project_id" ref="demo_project_1"/>
+            <field name="name">Design Homepage Mockup</field>
+            <field name="description">Create wireframes and mockups for the new homepage design including user flow and visual elements.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-01-15</field>
+            <field name="priority">1</field>
+            <field name="progress">75</field>
+        </record>
+        
+        <record id="demo_task_2" model="project.task">
+            <field name="project_id" ref="demo_project_1"/>
+            <field name="name">Implement Responsive Layout</field>
+            <field name="description">Code the responsive layout for desktop, tablet, and mobile devices using modern CSS frameworks.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-02-15</field>
+            <field name="priority">2</field>
+            <field name="progress">50</field>
+        </record>
+        
+        <record id="demo_task_3" model="project.task">
+            <field name="project_id" ref="demo_project_1"/>
+            <field name="name">Content Migration</field>
+            <field name="description">Migrate existing content to the new website structure while maintaining SEO and user experience.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-03-01</field>
+            <field name="priority">0</field>
+            <field name="progress">25</field>
+        </record>
+        
+        <!-- Demo Tasks for Project 2 -->
+        <record id="demo_task_4" model="project.task">
+            <field name="project_id" ref="demo_project_2"/>
+            <field name="name">App Architecture Design</field>
+            <field name="description">Design the overall architecture and data flow for the mobile application including API integration.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-02-15</field>
+            <field name="priority">1</field>
+            <field name="progress">90</field>
+        </record>
+        
+        <record id="demo_task_5" model="project.task">
+            <field name="project_id" ref="demo_project_2"/>
+            <field name="name">iOS Development</field>
+            <field name="description">Develop the iOS version of the mobile application using Swift and native iOS frameworks.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-05-15</field>
+            <field name="priority">2</field>
+            <field name="progress">60</field>
+        </record>
+        
+        <record id="demo_task_6" model="project.task">
+            <field name="project_id" ref="demo_project_2"/>
+            <field name="name">Android Development</field>
+            <field name="description">Develop the Android version of the mobile application using Kotlin and native Android frameworks.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-06-15</field>
+            <field name="priority">2</field>
+            <field name="progress">40</field>
+        </record>
+        
+        <!-- Demo Tasks for Project 3 -->
+        <record id="demo_task_7" model="project.task">
+            <field name="project_id" ref="demo_project_3"/>
+            <field name="name">Data Analysis</field>
+            <field name="description">Analyze existing database structure and data relationships to plan migration strategy.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-03-15</field>
+            <field name="priority">1</field>
+            <field name="progress">100</field>
+        </record>
+        
+        <record id="demo_task_8" model="project.task">
+            <field name="project_id" ref="demo_project_3"/>
+            <field name="name">Migration Script Development</field>
+            <field name="description">Develop scripts to migrate data from old to new database with data validation and integrity checks.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-04-15</field>
+            <field name="priority">1</field>
+            <field name="progress">80</field>
+        </record>
+        
+        <record id="demo_task_9" model="project.task">
+            <field name="project_id" ref="demo_project_3"/>
+            <field name="name">Testing and Validation</field>
+            <field name="description">Test the migrated data and validate data integrity across all systems and applications.</field>
+            <field name="user_id" ref="demo_project_manager"/>
+            <field name="date_deadline">2024-05-15</field>
+            <field name="priority">2</field>
+            <field name="progress">30</field>
+        </record>
+        
+    </data>
+</odoo>

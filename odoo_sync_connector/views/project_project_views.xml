@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_simplified_inherit_sync" model="ir.ui.view">
+        <field name="name">project.project.view.form.simplified.inherit</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.project_project_view_form_simplified"/>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@class='row o_settings_container']" position="inside">
+                <field name="is_enterprise" invisible="1"/>
+                <div class="col-lg-12" invisible="not is_enterprise">
+                    <label for="sync_config_id" string="Community Server Configuration"/>
+                    <field name="sync_config_id" 
+                           invisible="not is_enterprise"
+                           groups="base.group_system"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <!-- Project Form View Extension -->
+    <record id="project_project_form_view_sync" model="ir.ui.view">
+        <field name="name">project.project.form.sync</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='label_tasks']" position="before">
+                <field name="is_enterprise" invisible="1"/>
+                <field name="sync_config_id" 
+                       invisible="not is_enterprise"
+                       groups="base.group_system"/>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

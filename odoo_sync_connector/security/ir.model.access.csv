@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sync_config_user,sync.config.user,model_sync_config,base.group_user,1,0,0,0
+access_sync_config_manager,sync.config.manager,model_sync_config,base.group_system,1,1,1,1
+access_project_project_sync_user,project.project.sync.user,model_project_project,project.group_project_user,1,1,1,1
+access_project_task_sync_user,project.task.sync.user,model_project_task,project.group_project_user,1,1,1,1
+access_project_task_type_sync_user,project.task.type.sync.user,model_project_task_type,project.group_project_user,1,1,1,1
+access_account_analytic_line_sync_user,account.analytic.line.sync.user,model_account_analytic_line,hr_timesheet.group_hr_timesheet_user,1,1,1,1

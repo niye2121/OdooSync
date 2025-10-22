@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+
+        <!-- Projects List Page -->
+        <template id="portal_my_projects" name="My Projects">
+            <t t-call="portal.portal_layout">
+                <t t-set="breadcrumbs" t-value="False"/>
+                <t t-set="page_name" t-value="'projects'"/>
+                
+                <div class="container o_portal_wrap">
+                    <h3 class="o_portal_heading">My Projects</h3>
+
+                    <t t-if="projects">
+                        <table class="table table-hover table-striped mt16">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                    <th>Tasks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="projects" t-as="project">
+                                    <tr>
+                                        <td>
+                                            <a t-att-href="'/my/project/%s' % project.id">
+                                                <t t-esc="project.name"/>
+                                            </a>
+                                        </td>
+                                        <td><t t-esc="project.date_start or ''"/></td>
+                                        <td><t t-esc="project.date or ''"/></td>
+                                        <td>
+                                            <span t-if="project.stage_id" 
+                                                  t-attf-class="badge badge-#{project.stage_id.name.lower().replace(' ', '-')}">
+                                                <t t-esc="project.stage_id.name"/>
+                                            </span>
+                                            <span t-else="" class="badge badge-secondary">No Status</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-info">
+                                                <t t-esc="len(project.task_ids)"/> task(s)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+                    <t t-else="">
+                        <div class="alert alert-info mt16">
+                            <i class="fa fa-info-circle"></i>
+                            No projects found for your account.
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </template>
+
+        <!-- Project Details + Tasks Page -->
+        <template id="portal_project_page" name="Project Details">
+            <t t-call="portal.portal_layout">
+              
+
+                <div class="container o_portal_wrap">
+                    <div class="row">
+                        <div class="col-12">
+                            <h3><t t-esc="project.name"/></h3>
+                            
+                            <div class="row mt16">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">Project Information</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Description:</strong></p>
+                                            <div t-if="project.description" t-raw="project.description"/>
+                                            <p t-else="" class="text-muted">No description provided</p>
+                                            
+                                            <hr/>
+                                            
+                                            <p><strong>Start Date:</strong> 
+                                               <span t-if="project.date_start" t-esc="project.date_start"/>
+                                               <span t-else="" class="text-muted">Not set</span>
+                                            </p>
+                                            
+                                            <p><strong>End Date:</strong> 
+                                               <span t-if="project.date" t-esc="project.date"/>
+                                               <span t-else="" class="text-muted">Not set</span>
+                                            </p>
+                                            
+                                            <p><strong>Status:</strong> 
+                                               <span t-if="project.stage_id" 
+                                                     t-attf-class="badge badge-#{project.stage_id.name.lower().replace(' ', '-')}">
+                                                   <t t-esc="project.stage_id.name"/>
+                                               </span>
+                                               <span t-else="" class="badge badge-secondary">No Status</span>
+                                            </p>
+                                            
+                                            <p t-if="project.user_id"><strong>Project Manager:</strong> 
+                                               <t t-esc="project.user_id.name"/>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">Project Statistics</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Total Tasks:</strong> <t t-esc="len(project.task_ids)"/></p>
+                                            <p><strong>Completed Tasks:</strong> 
+                                               <t t-esc="len([t for t in project.task_ids if t.stage_id.name == 'Done'] or [])"/>
+                                            </p>
+                                            <p><strong>In Progress Tasks:</strong> 
+                                               <t t-esc="len([t for t in project.task_ids if t.stage_id.name not in ['Done', 'Cancelled'] or not t.stage_id])"/>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h4 class="mt24">Project Tasks</h4>
+                            <t t-if="project.task_ids">
+                                <table class="table table-hover table-striped mt16">
+                                    <thead>
+                                        <tr>
+                                            <th>Task</th>
+                                            <th>Assigned To</th>
+                                            <th>Deadline</th>
+                                            <th>Status</th>
+                                            <th>Progress</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="project.task_ids" t-as="task">
+                                            <tr>
+                                                <td>
+                                                    <a t-att-href="'/my/project/task/%s' % task.id">
+                                                        <t t-esc="task.name"/>
+                                                    </a>
+                                                    <div t-if="task.description" class="text-muted small mt-1">
+                                                        <t t-esc="task.description[:100]"/>
+                                                        <t t-if="len(task.description) > 100">...</t>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span t-if="task.user_ids">
+                                                        <t t-foreach="task.user_ids" t-as="user" t-separator=", ">
+                                                            <t t-esc="user.name"/>
+                                                        </t>
+                                                    </span>
+                                                    <span t-else="" class="text-muted">Unassigned</span>
+                                                </td>
+                                                <td>
+                                                    <span t-if="task.date_deadline" t-esc="task.date_deadline"/>
+                                                    <span t-else="" class="text-muted">No deadline</span>
+                                                </td>
+                                                <td>
+                                                    <span t-if="task.stage_id" 
+                                                          t-attf-class="badge badge-#{task.stage_id.name.lower().replace(' ', '-')}">
+                                                        <t t-esc="task.stage_id.name"/>
+                                                    </span>
+                                                    <span t-else="" class="badge badge-secondary">No Status</span>
+                                                </td>
+                                                <td>
+                                                    <div class="progress" style="width: 100px;">
+                                                        <div t-attf-class="progress-bar" 
+                                                             t-attf-style="width: #{task.progress or 0}%"
+                                                             t-attf-aria-valuenow="#{task.progress or 0}"
+                                                             aria-valuemin="0" 
+                                                             aria-valuemax="100">
+                                                            <t t-esc="task.progress or 0"/>%
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <div class="alert alert-info mt16">
+                                    <i class="fa fa-info-circle"></i>
+                                    No tasks found for this project.
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <!-- Task Details with Timesheets Page -->
+        <template id="portal_task_page" name="Task Details">
+            <t t-call="portal.portal_layout">
+                <t t-set="breadcrumbs" t-value="False"/>
+                <t t-set="page_name" t-value="'projects'"/>
+                
+              
+
+                <div class="container o_portal_wrap">
+                    <div class="row">
+                        <div class="col-12">
+                            <h3><t t-esc="task.name"/></h3>
+                            
+                            <div class="row mt16">
+                                <div class="col-md-8">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">Task Information</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Description:</strong></p>
+                                            <div t-if="task.description" t-raw="task.description"/>
+                                            <p t-else="" class="text-muted">No description provided</p>
+                                            
+                                            <hr/>
+                                            
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>Project:</strong> 
+                                                       <a t-if="task.project_id" 
+                                                          t-att-href="'/my/project/%s' % task.project_id.id">
+                                                           <t t-esc="task.project_id.name"/>
+                                                       </a>
+                                                       <span t-else="" class="text-muted">No project</span>
+                                                    </p>
+                                                    
+                                                    <p><strong>Assigned To:</strong> 
+                                                       <span t-if="task.user_ids">
+                                                           <t t-foreach="task.user_ids" t-as="user" t-separator=", ">
+                                                               <t t-esc="user.name"/>
+                                                           </t>
+                                                       </span>
+                                                       <span t-else="" class="text-muted">Unassigned</span>
+                                                    </p>
+                                                    
+                                                    <p><strong>Priority:</strong> 
+                                                       <span t-if="task.priority" 
+                                                             t-attf-class="badge badge-#{'danger' if task.priority == '1' else 'warning' if task.priority == '2' else 'info'}">
+                                                           <t t-esc="{'0': 'Low', '1': 'High', '2': 'Medium'}.get(task.priority, 'Normal')"/>
+                                                       </span>
+                                                       <span t-else="" class="badge badge-info">Normal</span>
+                                                    </p>
+                                                </div>
+                                                
+                                                <div class="col-md-6">
+                                                    <p><strong>Deadline:</strong> 
+                                                       <span t-if="task.date_deadline" t-esc="task.date_deadline"/>
+                                                       <span t-else="" class="text-muted">No deadline</span>
+                                                    </p>
+                                                    
+                                                    <p><strong>Status:</strong> 
+                                                       <span t-if="task.stage_id" 
+                                                             t-attf-class="badge badge-#{task.stage_id.name.lower().replace(' ', '-')}">
+                                                           <t t-esc="task.stage_id.name"/>
+                                                       </span>
+                                                       <span t-else="" class="badge badge-secondary">No Status</span>
+                                                    </p>
+                                                    
+                                                    <p><strong>Progress:</strong> 
+                                                       <div class="progress" style="width: 200px;">
+                                                           <div t-attf-class="progress-bar" 
+                                                                t-attf-style="width: #{task.progress or 0}%"
+                                                                t-attf-aria-valuenow="#{task.progress or 0}"
+                                                                aria-valuemin="0" 
+                                                                aria-valuemax="100">
+                                                               <t t-esc="task.progress or 0"/>%
+                                                           </div>
+                                                       </div>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div t-if="task.tag_ids" class="mt-3">
+                                                <strong>Tags:</strong>
+                                                <div class="mt-1">
+                                                    <span t-foreach="task.tag_ids" t-as="tag" 
+                                                          class="badge badge-light mr-1">
+                                                        <t t-esc="tag.name"/>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="card-title mb-0">Task Statistics</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Total Time Spent:</strong> 
+                                               <t t-esc="sum([ts.unit_amount for ts in task.timesheet_ids]) or 0"/> hours
+                                            </p>
+                                            <p><strong>Timesheet Entries:</strong> 
+                                               <t t-esc="len(task.timesheet_ids)"/>
+                                            </p>
+                                            <p><strong>Created:</strong> 
+                                               <t t-esc="task.create_date"/>
+                                            </p>
+                                            <p><strong>Last Updated:</strong> 
+                                               <t t-esc="task.write_date"/>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h4 class="mt24">Timesheets</h4>
+                            <t t-if="task.timesheet_ids">
+                                <table class="table table-hover table-striped mt16">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Employee</th>
+                                            <th>Duration (h)</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="task.timesheet_ids" t-as="ts">
+                                            <tr>
+                                                <td><t t-esc="ts.date or ''"/></td>
+                                                <td>
+                                                    <span t-if="ts.employee_id" t-esc="ts.employee_id.name"/>
+                                                    <span t-else="" class="text-muted">Unknown</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge badge-primary">
+                                                        <t t-esc="ts.unit_amount or 0"/>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span t-if="ts.name" t-esc="ts.name"/>
+                                                    <span t-else="" class="text-muted">No description</span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                
+                                <div class="mt-3">
+                                    <strong>Total Time:</strong> 
+                                    <span class="badge badge-success">
+                                        <t t-esc="sum([ts.unit_amount for ts in task.timesheet_ids]) or 0"/> hours
+                                    </span>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="alert alert-info mt16">
+                                    <i class="fa fa-info-circle"></i>
+                                    No timesheets found for this task.
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+    </data>
+</odoo>
