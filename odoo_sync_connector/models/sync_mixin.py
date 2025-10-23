@@ -40,6 +40,18 @@ class SyncMixin(models.AbstractModel):
         ('remote', 'Remote')
     ], default='local', copy=False, help="Indicates if this record was created locally or synced from remote")
     
+    # Professional sync loop prevention fields
+    # Note: These fields will be created when the module is updated
+    sync_lock = fields.Boolean(
+        default=False, 
+        copy=False, 
+        help="Prevents sync loops - set to True when syncing, cleared when done"
+    )
+    sync_lock_time = fields.Datetime(
+        copy=False, 
+        help="Timestamp when sync lock was set (auto-expires after 5 minutes)"
+    )
+    
     # =============================================================================
     # MAIN ENTRY POINTS (Delegates to helpers)
     # =============================================================================

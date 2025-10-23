@@ -10,6 +10,13 @@ class AccountAnalyticLine(models.Model, SyncMixin):
     
     # SyncMixin provides: remote_id, last_sync, sync_source fields automatically
     
+    # Add sync lock fields directly to prevent database errors
+    sync_lock = fields.Boolean(default=False, copy=False, help="Prevents sync loops")
+    sync_lock_time = fields.Datetime(copy=False, help="Timestamp when sync lock was set")
+    
+    # Override sync_source to use Char instead of Selection for compatibility
+    sync_source = fields.Char(copy=False, help="Indicates if this record was created locally or synced from remote")
+
     # All sync methods (create, write, unlink, _should_sync_record, etc.) 
     # are now provided by SyncMixin automatically!
     
@@ -46,6 +53,12 @@ class AccountAnalyticLine(models.Model, SyncMixin):
         """Update timesheets with sync support."""
         _logger.info(f"🕒 -----------###-------Timesheet write: {vals}")
         res = super().write(vals)
+        
+        # CRITICAL: Only sync if this is NOT from a sync operation
+        # This prevents bidirectional sync loops
+        if self.env.context.get('from_sync') or self.env.context.get('skip_sync'):
+            _logger.info(f"⏭️ Skipping sync for timesheet update (from_sync or skip_sync context)")
+            return res
         
         for rec in self:
             if self._should_sync_update(rec, vals):

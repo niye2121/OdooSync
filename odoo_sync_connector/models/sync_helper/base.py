@@ -28,7 +28,7 @@ class RPCClient:
             return None
 
     @staticmethod
-    def rpc(env, model, method, args, timeout=10):
+    def rpc(env, model, method, args, timeout=5):
         """Make a basic RPC call without context."""
         config = RPCClient.get_config(env)
         if not config:
@@ -121,7 +121,7 @@ class RPCClient:
                     time.sleep(backoff_time)
                 
                 response = requests.post(f"{config.url}/jsonrpc", json=payload, 
-                                       headers={'Content-Type': 'application/json'}, timeout=timeout)
+                                       headers={'Content-Type': 'application/json'}, timeout=10)
                 result = response.json()
                 
                 if 'error' in result:
@@ -245,7 +245,7 @@ class RPCClient:
                     time.sleep(backoff_time)
                 
                 response = requests.post(f"{config.url}/jsonrpc", json=payload, 
-                                       headers={'Content-Type': 'application/json'}, timeout=timeout)
+                                       headers={'Content-Type': 'application/json'}, timeout=10)
                 result = response.json()
                 
                 if 'error' in result:

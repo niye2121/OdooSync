@@ -197,7 +197,12 @@ class ProjectSync:
         
         # 🚨 EMERGENCY FIX: Check if this is a sync operation by looking at the record
         # This works even if the Community server has old code
-        if hasattr(record, 'sync_source') and record.sync_source == 'remote':
+        # BUT: Allow sync if this is a local update (not from sync context)
+        if (hasattr(record, 'sync_source') and record.sync_source == 'remote' and 
+            not env.context.get('from_sync') and not env.context.get('skip_sync')):
+            # This is a local update to a previously synced project - allow it to sync
+            _logger.info(f"🔄 Allowing sync for {record._name} '{record.name}' (local update to remote-sourced project)")
+        elif hasattr(record, 'sync_source') and record.sync_source == 'remote':
             _logger.info(f"⏭️ Skipping sync update for {record._name} '{record.name}' (sync_source=remote - preventing loops)")
             return None
         

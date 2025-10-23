@@ -51,6 +51,6 @@
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_sync_root" name="Odoo Sync" parent="base.menu_custom"/>
+    <menuitem id="menu_sync_root" name="Odoo Sync" parent="base.menu_custom" sequence="1"/>
     <menuitem id="menu_sync_config" name="Server Configurations" parent="menu_sync_root" action="action_sync_config"/>
 </odoo>

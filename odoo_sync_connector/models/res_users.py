@@ -9,6 +9,10 @@ class ResUsers(models.Model, SyncMixin):
     _inherit = 'res.users'
     
     # SyncMixin provides: remote_id, last_sync, sync_source fields automatically
+    
+    # Add sync lock fields directly to prevent database errors
+    sync_lock = fields.Boolean(default=False, copy=False, help="Prevents sync loops")
+    sync_lock_time = fields.Datetime(copy=False, help="Timestamp when sync lock was set")
 
     # All sync methods (create, write, unlink, _should_sync_record, etc.) 
     # are now provided by SyncMixin automatically!

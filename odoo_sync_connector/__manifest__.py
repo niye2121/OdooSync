@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Odoo Sync Connector',
-    'version': '1.0.1',
+    'version': '1.0.4',
     'summary': 'Bidirectional real-time sync between Odoo servers',
     'description': 'Synchronize projects, tasks, stages, and timesheets between Odoo Enterprise and Community in real-time using API keys.',
     'author': 'Nigist Mamo',

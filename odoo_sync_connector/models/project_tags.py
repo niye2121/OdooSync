@@ -10,6 +10,13 @@ class ProjectTags(models.Model, SyncMixin):
     _inherit = 'project.tags'
     
     # SyncMixin provides: remote_id, last_sync, sync_source fields automatically
+    
+    # Add sync lock fields directly to prevent database errors
+    sync_lock = fields.Boolean(default=False, copy=False, help="Prevents sync loops")
+    sync_lock_time = fields.Datetime(copy=False, help="Timestamp when sync lock was set")
+    
+    # Override sync_source to use Char instead of Selection for compatibility
+    sync_source = fields.Char(copy=False, help="Indicates if this record was created locally or synced from remote")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -84,9 +91,15 @@ class ProjectTags(models.Model, SyncMixin):
         """Update project tags with sync support."""
         res = super().write(vals)
         
-        # Skip remote sync for internal/linking fields or when instructed
+        # CRITICAL: Only sync if this is NOT from a sync operation
+        # This prevents bidirectional sync loops
+        if self.env.context.get('from_sync') or self.env.context.get('skip_sync'):
+            _logger.info(f"⏭️ Skipping sync for project tag update (from_sync or skip_sync context)")
+            return res
+        
+        # Skip remote sync for internal/linking fields
         skip_keys = {'remote_id', 'sync_source', 'last_sync', 'write_date', 'write_uid'}
-        if self.env.context.get('skip_sync') or not vals or set(vals.keys()).issubset(skip_keys):
+        if not vals or set(vals.keys()).issubset(skip_keys):
             return res
         
         for rec in self:

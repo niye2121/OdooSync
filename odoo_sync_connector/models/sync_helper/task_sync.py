@@ -71,14 +71,14 @@ class TaskSync:
         # Check if this record is already being synced
         if record_key in TaskSync._sync_locks:
             lock_time = TaskSync._sync_locks[record_key]
-            if current_time - lock_time < 3:  # Reduced from 5 to 3 second lock
+            if current_time - lock_time < 1:  # Reduced to 1 second lock
                 _logger.warning(f"🚫 Sync throttled for {record._name} ID {record.id} - already syncing")
                 return False
         
-        # Check throttle rate (max 1 sync per 1 second per record)
+        # Check throttle rate (max 1 sync per 0.5 seconds per record)
         if record_key in TaskSync._sync_throttle:
             last_sync = TaskSync._sync_throttle[record_key]
-            if current_time - last_sync < 1:  # Reduced from 2 to 1 second throttle
+            if current_time - last_sync < 0.5:  # Reduced to 0.5 second throttle
                 _logger.warning(f"🚫 Sync throttled for {record._name} ID {record.id} - too frequent")
                 return False
         

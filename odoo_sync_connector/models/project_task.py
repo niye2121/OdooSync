@@ -11,23 +11,32 @@ class ProjectTask(models.Model, SyncMixin):
     
     # SyncMixin provides: remote_id, last_sync, sync_source fields automatically
     
+    # Add sync lock fields directly to prevent database errors
+    sync_lock = fields.Boolean(default=False, copy=False, help="Prevents sync loops")
+    sync_lock_time = fields.Datetime(copy=False, help="Timestamp when sync lock was set")
+    
     # All sync methods (create, write, unlink, _should_sync_record, etc.) 
     # are now provided by SyncMixin automatically!
 
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         """Create project tasks with sync support."""
+        # Handle both single dict and list of dicts
+        if not isinstance(vals_list, list):
+            vals_list = [vals_list]
+        
         # Early exit if should skip sync
-        if self._should_skip_create_sync(vals):
-            return super().create(vals)
+        if self._should_skip_create_sync(vals_list[0] if vals_list else {}):
+            return super().create(vals_list)
         
-        record = super().create(vals)
+        records = super().create(vals_list)
         
-        # Sync the record if conditions are met
-        if self._should_sync_after_create(record):
-            self._sync_after_create(record)
+        # Sync the records if conditions are met
+        for record in records:
+            if self._should_sync_after_create(record):
+                self._sync_after_create(record)
         
-        return record
+        return records
     
     def _should_skip_create_sync(self, vals):
         """Check if create sync should be skipped."""
@@ -86,6 +95,12 @@ class ProjectTask(models.Model, SyncMixin):
         """Update project tasks with sync support."""
         # _logger.info(f"🆕 -----------###-------Project task write: {vals}")
         res = super().write(vals)
+        
+        # CRITICAL: Only sync if this is NOT from a sync operation
+        # This prevents bidirectional sync loops
+        if self.env.context.get('from_sync') or self.env.context.get('skip_sync'):
+            _logger.info(f"⏭️ Skipping sync for task update (from_sync or skip_sync context)")
+            return res
         
         for rec in self:
             if self._should_sync_update(rec, vals):
@@ -155,7 +170,7 @@ class ProjectTask(models.Model, SyncMixin):
             if sync_time and (datetime.now() - sync_time).total_seconds() > 300:  # 5 minutes
                 setattr(self.env, sync_count_key, 1)
                 setattr(self.env, sync_time_key, datetime.now())
-            elif sync_count >= 5:  # Increased back to 5 since we're only counting actual syncs
+            elif sync_count >= 10:  # Increased to 10 to allow more legitimate syncs
                 _logger.warning(f"🚨 Emergency brake: {record._name} {record.name} synced {sync_count} times - stopping")
                 return True
             else:
@@ -165,6 +180,23 @@ class ProjectTask(models.Model, SyncMixin):
             setattr(self.env, sync_time_key, datetime.now())
         
         return False
+    
+    def manual_reset_emergency_brake(self, record):
+        """Manually reset the emergency brake for a specific record."""
+        try:
+            sync_count_key = f"_sync_count_{record._name}_{record.id}"
+            sync_time_key = f"_sync_time_{record._name}_{record.id}"
+            
+            if hasattr(self.env, sync_count_key):
+                delattr(self.env, sync_count_key)
+            if hasattr(self.env, sync_time_key):
+                delattr(self.env, sync_time_key)
+            
+            _logger.info(f"🔓 Emergency brake reset for {record._name} {record.name}")
+            return True
+        except Exception as e:
+            _logger.error(f"❌ Error resetting emergency brake for {record.name}: {e}")
+            return False
     
     def _sync_update_record(self, record, vals):
         """Sync a single record update."""
@@ -183,7 +215,13 @@ class ProjectTask(models.Model, SyncMixin):
             self._sync_new_timesheets_if_needed(record, vals)
             
         except Exception as e:
-            _logger.error(f"❌ Sync update failed for task '{record.name}': {e}")
+            # Handle specific error types
+            if "could not serialize access due to concurrent update" in str(e):
+                _logger.warning(f"⚠️ Concurrent update during task sync for '{record.name}' - skipping: {e}")
+            elif "Read timed out" in str(e):
+                _logger.warning(f"⚠️ RPC timeout during task sync for '{record.name}' - skipping: {e}")
+            else:
+                _logger.error(f"❌ Sync update failed for task '{record.name}': {e}")
     
     def _prepare_sync_vals_for_update(self, vals):
         """Prepare sync values for update, excluding timesheet_ids."""
